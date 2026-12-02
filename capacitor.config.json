@@ -1,0 +1,17 @@
+{
+  "appId": "com.defaultmap.app",
+  "appName": "DefaultMap",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "Geolocation": {
+      "geolocation": true
+    }
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true
+  }
+}

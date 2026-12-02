@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6750a4" />
+  <meta name="description" content="DefaultMap - 支持 3D、百度/腾讯/OSM 多地图源的隐私优先地图应用" />
+  <title>DefaultMap</title>
+  <!-- Material Symbols 使用本地打包字体，离线可用 -->
+</head>
+<body>
+  <!-- 启动锁屏 -->
+  <div id="lock-screen" class="lock-screen" hidden>
+    <div class="lock-card">
+      <div class="lock-logo"><span class="material-symbols-rounded">lock</span></div>
+      <h2>DefaultMap 已锁定</h2>
+      <p>输入 PIN 解锁您的加密数据</p>
+      <md-filled-text-field id="pin-input" label="PIN" type="password" maxlength="8"></md-filled-text-field>
+      <md-filled-button id="unlock-btn">解锁</md-filled-button>
+      <button id="reset-lock" class="text-link">忘记 PIN？重置（将清除数据）</button>
+    </div>
+  </div>
+
+  <!-- 应用主体 -->
+  <div id="app" class="app-shell">
+    <!-- 顶部搜索栏 -->
+    <header class="top-bar">
+      <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="菜单">
+        <span class="material-symbols-rounded">menu</span>
+      </button>
+      <div class="search-wrap">
+        <span class="material-symbols-rounded search-icon">search</span>
+        <input id="search-input" type="search" placeholder="搜索地点或地址" autocomplete="off" />
+        <button class="icon-btn voice-btn" id="voice-btn" aria-label="语音输入" title="语音搜索">
+          <span class="material-symbols-rounded">mic</span>
+        </button>
+        <button class="icon-btn clear-btn" id="clear-search" aria-label="清除" hidden>
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <button class="icon-btn" id="provider-badge" aria-label="切换地图源" title="当前地图源">
+        <span class="material-symbols-rounded">public</span>
+      </button>
+    </header>
+
+    <!-- 搜索结果面板 -->
+    <div id="search-panel" class="search-panel" hidden>
+      <div class="panel-head">
+        <span id="search-panel-title">搜索结果</span>
+        <button class="icon-btn" id="close-search"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <div id="search-results" class="result-list"></div>
+    </div>
+
+    <!-- 地图容器 -->
+    <main class="map-area">
+      <div id="map" class="map-canvas"></div>
+
+      <!-- 地图模式切换 chips -->
+      <div class="mode-chips" id="mode-chips">
+        <button class="mode-chip active" data-mode="explore"><span class="material-symbols-rounded">explore</span>探索</button>
+        <button class="mode-chip" data-mode="driving"><span class="material-symbols-rounded">directions_car</span>驾车</button>
+        <button class="mode-chip" data-mode="transit"><span class="material-symbols-rounded">directions_bus</span>公共交通</button>
+        <button class="mode-chip" data-mode="satellite"><span class="material-symbols-rounded">satellite_alt</span>卫星</button>
+      </div>
+
+      <!-- 附近搜索 chips -->
+      <div class="nearby-chips" id="nearby-chips"></div>
+
+      <!-- 右侧浮动控件 -->
+      <div class="map-controls">
+        <button class="fab-control" id="locate-btn" title="定位到我的位置"><span class="material-symbols-rounded">my_location</span></button>
+        <button class="fab-control" id="compass-btn" title="重置朝向（正北）">
+          <span class="material-symbols-rounded" id="compass-icon">navigation</span>
+          <span class="compass-label" id="compass-label">北</span>
+        </button>
+        <button class="fab-control" id="tilt-btn" title="切换 2D/3D"><span class="material-symbols-rounded">view_3d</span></button>
+      </div>
+
+      <!-- 底部信息条 -->
+      <div class="status-bar">
+        <span id="status-coords">--</span>
+        <span class="status-sep">·</span>
+        <span id="status-provider">OpenStreetMap</span>
+      </div>
+    </main>
+
+    <!-- 桌面侧边导航 -->
+    <nav class="side-nav" id="side-nav">
+      <div class="side-brand">
+        <span class="material-symbols-rounded brand-icon">map</span>
+        <span>DefaultMap</span>
+      </div>
+      <button class="nav-item active" data-page="map"><span class="material-symbols-rounded">map</span><span>地图</span></button>
+      <button class="nav-item" data-page="places"><span class="material-symbols-rounded">bookmark</span><span>地点</span></button>
+      <button class="nav-item" data-page="guide"><span class="material-symbols-rounded">explore</span><span>你的指南</span></button>
+      <button class="nav-item" data-page="offline"><span class="material-symbols-rounded">download</span><span>离线地图</span></button>
+      <button class="nav-item" data-page="vehicles"><span class="material-symbols-rounded">directions_car</span><span>车辆</span></button>
+      <button class="nav-item" data-page="settings"><span class="material-symbols-rounded">settings</span><span>设置</span></button>
+      <div class="side-spacer"></div>
+      <button class="nav-item" data-action="share"><span class="material-symbols-rounded">share_location</span><span>共享位置</span></button>
+      <button class="nav-item" data-action="report"><span class="material-symbols-rounded">report_problem</span><span>报告问题</span></button>
+      <button class="nav-item" data-page="terms"><span class="material-symbols-rounded">gavel</span><span>条款与条件</span></button>
+    </nav>
+
+    <!-- 移动底部导航 -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="bottom-item active" data-page="map"><span class="material-symbols-rounded">map</span><span>地图</span></button>
+      <button class="bottom-item" data-page="places"><span class="material-symbols-rounded">bookmark</span><span>地点</span></button>
+      <button class="bottom-item" data-action="share"><span class="material-symbols-rounded">share_location</span><span>共享</span></button>
+      <button class="bottom-item" data-page="guide"><span class="material-symbols-rounded">explore</span><span>指南</span></button>
+      <button class="bottom-item" data-page="settings"><span class="material-symbols-rounded">settings</span><span>设置</span></button>
+    </nav>
+
+    <!-- 功能抽屉（移动端侧滑菜单） -->
+    <div class="scrim" id="scrim" hidden></div>
+    <aside class="drawer" id="drawer">
+      <div class="drawer-head">
+        <span class="material-symbols-rounded brand-icon">map</span>
+        <strong>DefaultMap</strong>
+      </div>
+      <button class="nav-item" data-page="offline"><span class="material-symbols-rounded">download</span><span>离线地图</span></button>
+      <button class="nav-item" data-page="vehicles"><span class="material-symbols-rounded">directions_car</span><span>车辆</span></button>
+      <button class="nav-item" data-action="report"><span class="material-symbols-rounded">report_problem</span><span>报告问题</span></button>
+      <button class="nav-item" data-page="terms"><span class="material-symbols-rounded">gavel</span><span>条款与条件</span></button>
+    </aside>
+
+    <!-- 通用页面容器 -->
+    <section class="page" id="page-container" hidden>
+      <div class="page-head">
+        <button class="icon-btn" id="page-back"><span class="material-symbols-rounded">arrow_back</span></button>
+        <h2 id="page-title">页面</h2>
+      </div>
+      <div class="page-body" id="page-body"></div>
+    </section>
+
+    <!-- 标记位置悬浮按钮 -->
+    <button class="mark-fab" id="mark-btn" title="标记位置">
+      <span class="material-symbols-rounded">add_location</span>
+    </button>
+
+    <!-- 提示条 -->
+    <div id="snackbar" class="snackbar" role="status"></div>
+
+    <!-- 语音输入指示 -->
+    <div id="voice-overlay" class="voice-overlay" hidden>
+      <div class="voice-card">
+        <div class="voice-pulse"><span class="material-symbols-rounded">mic</span></div>
+        <div id="voice-text">正在聆听…</div>
+        <button class="text-link" id="voice-cancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

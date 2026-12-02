@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DefaultMap</string>
+    <string name="title_activity_main">DefaultMap</string>
+    <string name="package_name">com.defaultmap.app</string>
+    <string name="custom_url_scheme">com.defaultmap.app</string>
+</resources>
