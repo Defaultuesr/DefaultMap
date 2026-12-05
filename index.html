@@ -64,9 +64,9 @@
       <!-- 地图模式切换 chips -->
       <div class="mode-chips" id="mode-chips">
         <button class="mode-chip active" data-mode="explore"><span class="material-symbols-rounded">explore</span>探索</button>
-        <button class="mode-chip" data-mode="driving"><span class="material-symbols-rounded">directionsunderscorecar</span>驾车</button>
-        <button class="mode-chip" data-mode="transit"><span class="material-symbols-rounded">directionsunderscorebus</span>公共交通</button>
-        <button class="mode-chip" data-mode="satellite"><span class="material-symbols-rounded">satelliteunderscorealt</span>卫星</button>
+        <button class="mode-chip" data-mode="driving"><span class="material-symbols-rounded">directions_car</span>驾车</button>
+        <button class="mode-chip" data-mode="transit"><span class="material-symbols-rounded">directions_bus</span>公共交通</button>
+        <button class="mode-chip" data-mode="satellite"><span class="material-symbols-rounded">satellite_alt</span>卫星</button>
       </div>
 
       <!-- 附近搜索 chips -->
@@ -74,7 +74,7 @@
 
       <!-- 右侧浮动控件 -->
       <div class="map-controls">
-        <button class="fab-control" id="locate-btn" title="定位到我的位置"><span class="material-symbols-rounded">myunderscorelocation</span></button>
+        <button class="fab-control" id="locate-btn" title="定位到我的位置"><span class="material-symbols-rounded">my_location</span></button>
         <button class="fab-control" id="compass-btn" title="重置朝向（正北）">
           <span class="material-symbols-rounded" id="compass-icon">navigation</span>
           <span class="compass-label" id="compass-label">北</span>
@@ -100,11 +100,11 @@
       <button class="nav-item" data-page="places"><span class="material-symbols-rounded">bookmark</span><span>地点</span></button>
       <button class="nav-item" data-page="guide"><span class="material-symbols-rounded">explore</span><span>你的指南</span></button>
       <button class="nav-item" data-page="offline"><span class="material-symbols-rounded">download</span><span>离线地图</span></button>
-      <button class="nav-item" data-page="vehicles"><span class="material-symbols-rounded">directionsunderscorecar</span><span>车辆</span></button>
+      <button class="nav-item" data-page="vehicles"><span class="material-symbols-rounded">directions_car</span><span>车辆</span></button>
       <button class="nav-item" data-page="settings"><span class="material-symbols-rounded">settings</span><span>设置</span></button>
       <div class="side-spacer"></div>
-      <button class="nav-item" data-action="share"><span class="material-symbols-rounded">shareunderscorelocation</span><span>共享位置</span></button>
-      <button class="nav-item" data-action="report"><span class="material-symbols-rounded">reportunderscoreproblem</span><span>报告问题</span></button>
+      <button class="nav-item" data-action="share"><span class="material-symbols-rounded">share_location</span><span>共享位置</span></button>
+      <button class="nav-item" data-action="report"><span class="material-symbols-rounded">report_problem</span><span>报告问题</span></button>
       <button class="nav-item" data-page="terms"><span class="material-symbols-rounded">gavel</span><span>条款与条件</span></button>
     </nav>
 
@@ -112,7 +112,7 @@
     <nav class="bottom-nav" id="bottom-nav">
       <button class="bottom-item active" data-page="map"><span class="material-symbols-rounded">map</span><span>地图</span></button>
       <button class="bottom-item" data-page="places"><span class="material-symbols-rounded">bookmark</span><span>地点</span></button>
-      <button class="bottom-item" data-action="share"><span class="material-symbols-rounded">shareunderscorelocation</span><span>共享</span></button>
+      <button class="bottom-item" data-action="share"><span class="material-symbols-rounded">share_location</span><span>共享</span></button>
       <button class="bottom-item" data-page="guide"><span class="material-symbols-rounded">explore</span><span>指南</span></button>
       <button class="bottom-item" data-page="settings"><span class="material-symbols-rounded">settings</span><span>设置</span></button>
     </nav>
@@ -125,15 +125,15 @@
         <strong>DefaultMap</strong>
       </div>
       <button class="nav-item" data-page="offline"><span class="material-symbols-rounded">download</span><span>离线地图</span></button>
-      <button class="nav-item" data-page="vehicles"><span class="material-symbols-rounded">directionsunderscorecar</span><span>车辆</span></button>
-      <button class="nav-item" data-action="report"><span class="material-symbols-rounded">reportunderscoreproblem</span><span>报告问题</span></button>
+      <button class="nav-item" data-page="vehicles"><span class="material-symbols-rounded">directions_car</span><span>车辆</span></button>
+      <button class="nav-item" data-action="report"><span class="material-symbols-rounded">report_problem</span><span>报告问题</span></button>
       <button class="nav-item" data-page="terms"><span class="material-symbols-rounded">gavel</span><span>条款与条件</span></button>
     </aside>
 
     <!-- 通用页面容器 -->
     <section class="page" id="page-container" hidden>
       <div class="page-head">
-        <button class="icon-btn" id="page-back"><span class="material-symbols-rounded">arrowunderscoreback</span></button>
+        <button class="icon-btn" id="page-back"><span class="material-symbols-rounded">arrow_back</span></button>
         <h2 id="page-title">页面</h2>
       </div>
       <div class="page-body" id="page-body"></div>
@@ -141,7 +141,7 @@
 
     <!-- 标记位置悬浮按钮 -->
     <button class="mark-fab" id="mark-btn" title="标记位置">
-      <span class="material-symbols-rounded">addunderscorelocation</span>
+      <span class="material-symbols-rounded">add_location</span>
     </button>
 
     <!-- 提示条 -->
