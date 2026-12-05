@@ -86,7 +86,7 @@ async function initMap(options = {}) {
     const msg = webglIssue
       ? '当前环境不支持 WebGL，无法显示 3D 地图。请在支持 WebGL 的浏览器中或安卓 App 中打开。'
       : escapeHtml(err.message || '地图加载失败');
-    container.innerHTML = `<div class="empty-state" style="padding-top:38vh"><span class="material-symbols-rounded" style="font-size:48px">publicunderscoreoff</span><p>${msg}</p><button class="btn btn-tonal" onclick="document.querySelector('#provider-badge').click()">更换地图源</button></div>`;
+    container.innerHTML = `<div class="empty-state" style="padding-top:38vh"><span class="material-symbols-rounded" style="font-size:48px">public_off</span><p>${msg}</p><button class="btn btn-tonal" onclick="document.querySelector('#provider-badge').click()">更换地图源</button></div>`;
     snackbar(msg);
   }
 }
@@ -185,7 +185,7 @@ function showSearchPanel(title, html) {
 
 function renderSearchResults(results, title) {
   if (!results.length) {
-    showSearchPanel(title, '<div class="empty-state"><span class="material-symbols-rounded" style="font-size:40px">searchunderscoreoff</span><p>没有找到相关地点</p></div>');
+    showSearchPanel(title, '<div class="empty-state"><span class="material-symbols-rounded" style="font-size:40px">search_off</span><p>没有找到相关地点</p></div>');
     return;
   }
   const html = results.map((r, i) => `
@@ -476,11 +476,11 @@ async function renderPlaces() {
 // ---------- 你的指南 ----------
 function renderGuide() {
   const items = [
-    { icon: 'myunderscorelocation', t: '快速定位', d: '点击地图右侧的定位按钮，立即跳转到您当前所在位置。' },
+    { icon: 'my_location', t: '快速定位', d: '点击地图右侧的定位按钮，立即跳转到您当前所在位置。' },
     { icon: 'search', t: '搜索与语音', d: '在顶部搜索框输入地点或地址，或点击麦克风图标使用语音输入。' },
-    { icon: 'directionsunderscorecar', t: '地图模式', d: '探索、驾车、公共交通、卫星四种模式，点击顶部标签切换。' },
-    { icon: 'addunderscorelocation', t: '标记位置', d: '点击右下角标记按钮，再点击地图任意位置即可添加加密标记。' },
-    { icon: 'shareunderscorelocation', t: '共享位置', d: '一键生成当前位置链接，通过系统分享发送给好友。' },
+    { icon: 'directions_car', t: '地图模式', d: '探索、驾车、公共交通、卫星四种模式，点击顶部标签切换。' },
+    { icon: 'add_location', t: '标记位置', d: '点击右下角标记按钮，再点击地图任意位置即可添加加密标记。' },
+    { icon: 'share_location', t: '共享位置', d: '一键生成当前位置链接，通过系统分享发送给好友。' },
     { icon: 'public', t: '多地图源', d: '支持 OSM、百度、腾讯地图，在地图源按钮中切换并配置密钥。' },
     { icon: 'download', t: '离线地图', d: '提前下载地图区域，无网络时也能浏览缓存区域。' },
     { icon: 'lock', t: '隐私保护', d: '所有数据仅存于您的手机本地，重要数据使用 AES-256 加密。' },
@@ -534,7 +534,7 @@ async function renderVehicles() {
   const vehicles = await storage.getSecure('vehicles', []);
   openPage('车辆', `
     <div class="card"><h3>我的车辆</h3><p>车辆信息使用 AES-256 加密保存在本地，不会上传。</p></div>
-    ${vehicles.map((v) => `<div class="card"><div class="row"><div class="row-label"><span class="material-symbols-rounded">directionsunderscorecar</span>
+    ${vehicles.map((v) => `<div class="card"><div class="row"><div class="row-label"><span class="material-symbols-rounded">directions_car</span>
       <strong>${escapeHtml(v.name)}</strong></div><button class="icon-btn" data-del-veh="${v.id}"><span class="material-symbols-rounded">delete</span></button></div>
       <p>车牌：${escapeHtml(v.plate || '未填写')}　类型：${escapeHtml(v.type || '未填写')}</p></div>`).join('')}
     <div class="card"><h3>添加车辆</h3>
@@ -562,7 +562,7 @@ async function renderVehicles() {
 async function renderSettings() {
   openPage('设置', `
     <div class="card"><h3>外观</h3>
-      <div class="row"><div class="row-label"><span class="material-symbols-rounded">darkunderscoremode</span>主题</div>
+      <div class="row"><div class="row-label"><span class="material-symbols-rounded">dark_mode</span>主题</div>
         <select class="field" id="set-theme" style="width:auto;margin:0">
           <option value="system" ${config.get('theme') === 'system' ? 'selected' : ''}>跟随系统</option>
           <option value="light" ${config.get('theme') === 'light' ? 'selected' : ''}>浅色</option>
@@ -582,7 +582,7 @@ async function renderSettings() {
         <button class="btn ${storage.pinEnabled ? 'btn-danger' : 'btn-tonal'}" id="pin-toggle">${storage.pinEnabled ? '关闭 PIN' : '设置 PIN'}</button></div>
       <div class="row"><div class="row-label"><span class="material-symbols-rounded">backup</span>导出加密备份</div>
         <button class="btn btn-outlined" id="export-backup">导出</button></div>
-      <div class="row"><div class="row-label"><span class="material-symbols-rounded">deleteunderscoreforever</span>清除所有数据</div>
+      <div class="row"><div class="row-label"><span class="material-symbols-rounded">delete_forever</span>清除所有数据</div>
         <button class="btn btn-danger" id="clear-all">清除</button></div>
     </div>
     <div class="card"><h3>关于</h3><p>DefaultMap v1.1.1 · Material 3 · 支持 OSM / 百度 / 腾讯地图</p>
