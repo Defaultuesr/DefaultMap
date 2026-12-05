@@ -68,8 +68,8 @@ async function initMap(options = {}) {
       key: config.get('tencentKey'),
       buildings3d: config.get('buildings3d'),
     });
-    await state.provider.init();
-    state.provider.setMode(config.get('mapMode'));
+    // 事件监听必须在 init 之前注册，否则初始化期间的 error 会丢失
+    state.provider.on('error', (err) => snackbar(err?.message || String(err)));
     state.provider.on('move', onMapMove);
     state.provider.on('click', onMapClick);
     state.provider.on('bearing', updateCompass);
@@ -77,6 +77,8 @@ async function initMap(options = {}) {
       restoreMarkers();
       updateCompass();
     });
+    await state.provider.init();
+    state.provider.setMode(config.get('mapMode'));
     config.set('provider', providerName);
     updateStatus();
     snackbar(`已切换到 ${PROVIDERS.find((p) => p.id === providerName)?.name || providerName}`);
@@ -110,6 +112,9 @@ function onMapClick(lngLat) {
 function updateStatus() {
   const v = state.provider?.getView?.();
   if (v) $('#status-coords').textContent = `${v.lat.toFixed(4)}, ${v.lng.toFixed(4)}`;
+  const name = PROVIDERS.find((p) => p.id === config.get('provider'))?.name || '高德地图';
+  const el = $('#status-provider');
+  if (el) el.textContent = name;
 }
 
 function updateCompass() {
@@ -383,7 +388,7 @@ function openProviderSheet() {
     </div>`).join('');
 
   openPage('切换地图源', `
-    <div class="card"><p>DefaultMap 支持三种地图源。OpenStreetMap 免费无需密钥；百度与腾讯需在各自开放平台申请 AK/Key 后填入下方（密钥加密保存在您的手机本地）。</p></div>
+    <div class="card"><p>DefaultMap 支持三种地图源。高德地图国内直连、中文标注、免费无需密钥；百度与腾讯需在各自开放平台申请 AK/Key 后填入下方（密钥加密保存在您的手机本地）。</p></div>
     ${html}
     <button class="btn btn-primary" id="save-provider">保存密钥</button>
   `);
@@ -585,7 +590,7 @@ async function renderSettings() {
       <div class="row"><div class="row-label"><span class="material-symbols-rounded">delete_forever</span>清除所有数据</div>
         <button class="btn btn-danger" id="clear-all">清除</button></div>
     </div>
-    <div class="card"><h3>关于</h3><p>DefaultMap v1.1.1 · Material 3 · 支持 OSM / 百度 / 腾讯地图</p>
+    <div class="card"><h3>关于</h3><p>DefaultMap v1.1.2 · Material 3 · 支持高德 / 百度 / 腾讯地图</p>
       <button class="btn btn-outlined" id="open-terms">查看条款与条件</button></div>
   `);
 
@@ -645,7 +650,7 @@ function openReportDialog() {
     const type = $('#report-type').value.trim() || '未分类问题';
     const detail = $('#report-detail').value.trim() || '（无详细描述）';
     const view = state.provider?.getView();
-    const body = `问题类型：${type}\n\n详细描述：\n${detail}\n\n---\n应用：DefaultMap v1.1.1\n地图源：${config.get('provider')}\n坐标：${view ? `${view.lat.toFixed(5)}, ${view.lng.toFixed(5)}` : '未知'}\n时间：${new Date().toLocaleString('zh-CN')}`;
+    const body = `问题类型：${type}\n\n详细描述：\n${detail}\n\n---\n应用：DefaultMap v1.1.2\n地图源：${config.get('provider')}\n坐标：${view ? `${view.lat.toFixed(5)}, ${view.lng.toFixed(5)}` : '未知'}\n时间：${new Date().toLocaleString('zh-CN')}`;
     const mailto = `mailto:${config.get('reportEmail')}?subject=${encodeURIComponent('[DefaultMap] 问题报告 - ' + type)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailto;
     snackbar('正在打开邮件应用…');
@@ -657,7 +662,7 @@ function renderTerms() {
   openPage('条款与条件', `
     <div class="card"><h3>DefaultMap 条款与条件</h3><p>最后更新：2026-12-02</p>
       <p><b>1. 数据隐私</b><br/>DefaultMap 坚持隐私优先原则。您的搜索历史、标记、车辆信息及 API 密钥全部存储在您的设备本地，重要数据采用 AES-256 加密。我们不会主动收集或上传您的个人数据。</p>
-      <p><b>2. 地图数据</b><br/>本应用使用 OpenStreetMap、百度地图、腾讯地图等第三方地图服务。相应地图数据的使用受各服务商条款约束。使用百度/腾讯地图需要您自行申请并配置合法的 AK/Key。</p>
+      <p><b>2. 地图数据</b><br/>本应用默认使用高德地图栅格瓦片，并支持切换到百度地图、腾讯地图等第三方地图服务。相应地图数据的使用受各服务商条款约束。使用百度/腾讯地图需要您自行申请并配置合法的 AK/Key。</p>
       <p><b>3. 定位服务</b><br/>定位功能需要您授予设备位置权限。位置信息仅用于在本机显示与共享，不经由我们的服务器。</p>
       <p><b>4. 离线地图</b><br/>离线缓存依赖设备浏览器的存储机制，缓存内容与第三方地图服务商的授权条款相关。</p>
       <p><b>5. 免责声明</b><br/>地图信息仅供参考，不保证实时性与准确性。请在导航时以实际情况和官方导航服务为准。</p>

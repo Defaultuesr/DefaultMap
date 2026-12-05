@@ -4,7 +4,7 @@ import { BaiduProvider } from './baidu-provider.js';
 import { TencentProvider } from './tencent-provider.js';
 
 export const PROVIDERS = [
-  { id: 'maplibre', name: 'OpenStreetMap', desc: '免费开源 · 无需密钥 · 全球覆盖' },
+  { id: 'maplibre', name: '高德地图', desc: '国内直连 · 中文标注 · 无需密钥' },
   { id: 'baidu', name: '百度地图', desc: '中国境内 POI 丰富 · 需填写 AK' },
   { id: 'tencent', name: '腾讯地图', desc: '中国境内数据精准 · 需填写 Key' },
 ];
