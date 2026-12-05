@@ -28,7 +28,7 @@ export class BaseProvider {
   setView(lng, lat, zoom) { throw new Error('未实现 setView'); }
   getView() { throw new Error('未实现 getView'); }
   flyTo(lng, lat, zoom) { throw new Error('未实现 flyTo'); }
-  setMode(mode) { throw new Error('未实现 setMode'); this.mode = mode; }
+  setMode(mode) { this.mode = mode; }
   setBearing(deg) { throw new Error('未实现 setBearing'); }
   getBearing() { throw new Error('未实现 getBearing'); }
   setPitch(deg) { throw new Error('未实现 setPitch'); }

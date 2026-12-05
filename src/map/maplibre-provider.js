@@ -66,7 +66,9 @@ export class MapLibreProvider extends BaseProvider {
   }
 
   setMode(mode) {
+    const changed = this.mode !== mode;
     super.setMode(mode);
+    if (!changed || !this.map) return;
     if (mode === 'satellite') this.map.setStyle(SATELLITE_STYLE);
     else this.map.setStyle(STYLES[mode] || STYLES.explore);
     this.map.once('styledata', () => this.restoreMarkers());
