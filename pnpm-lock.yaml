@@ -20,6 +20,9 @@ importers:
       '@capacitor/geolocation':
         specifier: ^7.0.0
         version: 7.1.8(@capacitor/core@7.6.11)
+      '@capacitor/ios':
+        specifier: ^7.6.11
+        version: 7.6.11(@capacitor/core@7.6.11)
       '@capacitor/network':
         specifier: ^7.0.0
         version: 7.0.4(@capacitor/core@7.6.11)
@@ -70,6 +73,11 @@ packages:
     resolution: {integrity: sha512-x/rJieD2N2zlGvXFRD3ru4ArJWTwXAIYmyhfo5zg4F1DKGos7mCCOvIOSVMdfQmt14SCsmJeO9Qe8EtDGNGCrw==}
     peerDependencies:
       '@capacitor/core': '>=7.0.0'
+
+  '@capacitor/ios@7.6.11':
+    resolution: {integrity: sha512-VAXzFv5PtvRHLblVaLr2uQnPKEd/YPxsmy/jgDpCld6N0OLY9NhBGT9V1IxQxqUjT54DvyhKuKzz/1shtEoRXQ==}
+    peerDependencies:
+      '@capacitor/core': ^7.6.0
 
   '@capacitor/network@7.0.4':
     resolution: {integrity: sha512-fNhN3968AQWMnzasPJ0B8e+nyk7+R6V9PWIBQWSQRHrKndDgWRHpxkjEzJPgnJr3EjnKLjbwO+UYy+EwBlGs3A==}
@@ -979,6 +987,10 @@ snapshots:
     dependencies:
       '@capacitor/core': 7.6.11
       '@capacitor/synapse': 1.0.4
+
+  '@capacitor/ios@7.6.11(@capacitor/core@7.6.11)':
+    dependencies:
+      '@capacitor/core': 7.6.11
 
   '@capacitor/network@7.0.4(@capacitor/core@7.6.11)':
     dependencies:

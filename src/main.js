@@ -585,7 +585,7 @@ async function renderSettings() {
       <div class="row"><div class="row-label"><span class="material-symbols-rounded">delete_forever</span>清除所有数据</div>
         <button class="btn btn-danger" id="clear-all">清除</button></div>
     </div>
-    <div class="card"><h3>关于</h3><p>DefaultMap v1.0.0 · Material 3 · 支持 OSM / 百度 / 腾讯地图</p>
+    <div class="card"><h3>关于</h3><p>DefaultMap v1.1.0 · Material 3 · 支持 OSM / 百度 / 腾讯地图</p>
       <button class="btn btn-outlined" id="open-terms">查看条款与条件</button></div>
   `);
 
@@ -645,7 +645,7 @@ function openReportDialog() {
     const type = $('#report-type').value.trim() || '未分类问题';
     const detail = $('#report-detail').value.trim() || '（无详细描述）';
     const view = state.provider?.getView();
-    const body = `问题类型：${type}\n\n详细描述：\n${detail}\n\n---\n应用：DefaultMap v1.0.0\n地图源：${config.get('provider')}\n坐标：${view ? `${view.lat.toFixed(5)}, ${view.lng.toFixed(5)}` : '未知'}\n时间：${new Date().toLocaleString('zh-CN')}`;
+    const body = `问题类型：${type}\n\n详细描述：\n${detail}\n\n---\n应用：DefaultMap v1.1.0\n地图源：${config.get('provider')}\n坐标：${view ? `${view.lat.toFixed(5)}, ${view.lng.toFixed(5)}` : '未知'}\n时间：${new Date().toLocaleString('zh-CN')}`;
     const mailto = `mailto:${config.get('reportEmail')}?subject=${encodeURIComponent('[DefaultMap] 问题报告 - ' + type)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailto;
     snackbar('正在打开邮件应用…');

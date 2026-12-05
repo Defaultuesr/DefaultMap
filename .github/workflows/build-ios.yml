@@ -1,0 +1,82 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'package.json'
+      - 'ios/**'
+      - '.github/workflows/build-ios.yml'
+
+jobs:
+  build-ipa:
+    name: Build IPA on macOS
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Build web assets
+        run: pnpm run build
+
+      - name: Sync iOS platform
+        run: npx cap sync ios
+
+      - name: Install CocoaPods dependencies
+        run: |
+          cd ios/App
+          pod install --repo-update
+
+      - name: Archive app (unsigned)
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/App.xcarchive \
+            archive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            | tail -40
+
+      - name: Package IPA
+        run: |
+          cd ios/App
+          rm -rf Payload
+          mkdir -p Payload
+          APP_PATH="build/App.xcarchive/Products/Applications/App.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "App bundle not found at $APP_PATH"; ls -R build/App.xcarchive/Products/ 2>/dev/null; exit 1
+          fi
+          cp -r "$APP_PATH" Payload/
+          zip -qr DefaultMap.ipa Payload
+          ls -lh DefaultMap.ipa
+          unzip -l DefaultMap.ipa | head -20
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DefaultMap-IPA
+          path: ios/App/DefaultMap.ipa
+          if-no-files-found: error

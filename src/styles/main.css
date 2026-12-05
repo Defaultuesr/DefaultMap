@@ -206,3 +206,26 @@ button { font-family: inherit; cursor: pointer; }
   .mark-fab { bottom: 88px; }
   .status-bar { left: 12px; }
 }
+
+/* ==================== iOS 适配 ==================== */
+:root { --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+input, textarea { -webkit-user-select: text; user-select: text; }
+.top-bar { height: calc(var(--topbar-h) + var(--safe-top)); padding-top: var(--safe-top); }
+.map-canvas { top: calc(var(--topbar-h) + var(--safe-top)); }
+.mode-chips { top: calc(var(--topbar-h) + var(--safe-top) + 12px); }
+.nearby-chips { top: calc(var(--topbar-h) + var(--safe-top) + 60px); }
+.search-panel { top: calc(var(--topbar-h) + var(--safe-top)); }
+.page { top: calc(var(--topbar-h) + var(--safe-top)); bottom: calc(68px + var(--safe-bottom)); }
+.bottom-nav { height: calc(68px + var(--safe-bottom)); }
+.snackbar { bottom: calc(24px + var(--safe-bottom)); }
+.map-controls { bottom: calc(96px + var(--safe-bottom)); }
+.mark-fab { bottom: calc(24px + var(--safe-bottom)); }
+.status-bar { bottom: calc(12px + var(--safe-bottom)); }
+@media (max-width: 900px) {
+  .map-controls { bottom: calc(96px + var(--safe-bottom)); }
+  .mark-fab { bottom: calc(88px + var(--safe-bottom)); }
+}
+/* iOS Safari/WebView 视口单位回退 */
+@supports (height: 100dvh) { .app-shell { height: 100dvh; } }

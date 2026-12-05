@@ -7,3 +7,11 @@ android/build/
 android/app/build/
 android/.idea/
 android/local.properties
+ios/App/Pods/
+ios/App/build/
+ios/App/*.ipa
+ios/App/Payload/
+ios/App/.xcode.env.local
+ios/App/App.xcworkspace/xcuserdata/
+ios/App/App.xcodeproj/xcuserdata/
+ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
