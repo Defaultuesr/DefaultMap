@@ -229,3 +229,16 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 /* iOS Safari/WebView 视口单位回退 */
 @supports (height: 100dvh) { .app-shell { height: 100dvh; } }
+
+/* ==================== Leaflet 引擎适配 ==================== */
+.leaflet-container { background: #23252b; font-family: inherit; }
+.leaflet-control-attribution {
+  background: rgba(24,24,27,.72) !important;
+  color: #b9b9c0 !important;
+  font-size: 10px;
+  border-radius: 6px 0 0 0;
+}
+.leaflet-control-attribution a { color: #b9b9c0 !important; }
+.dm-marker-icon { background: transparent; border: none; }
+.leaflet-tooltip { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: none; box-shadow: var(--elev-1); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }

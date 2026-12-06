@@ -366,7 +366,12 @@ async function locateMe() {
 }
 
 function toggleTilt() {
-  const pitch = state.provider.getView().pitch;
+  const is3D = config.get('provider') === 'webgl3d' || config.get('provider') === 'baidu' || config.get('provider') === 'tencent';
+  if (!is3D) {
+    snackbar('当前为高德 2D 引擎，如需 3D 倾斜视角请在地图源中切换到「3D 地图」');
+    return;
+  }
+  const pitch = state.provider.getView().pitch || 0;
   const next = pitch > 10 ? 0 : 50;
   state.provider.setPitch(next);
   snackbar(next > 0 ? '已切换到 3D 视角' : '已切换到 2D 视角');
@@ -378,7 +383,7 @@ function openProviderSheet() {
   const html = PROVIDERS.map((p) => `
     <div class="card" style="margin-bottom:10px">
       <div class="row">
-        <div class="row-label"><span class="material-symbols-rounded">${p.id === 'maplibre' ? 'public' : p.id === 'baidu' ? 'location_on' : 'near_me'}</span>
+        <div class="row-label"><span class="material-symbols-rounded">${p.id === 'maplibre' ? 'public' : p.id === 'webgl3d' ? 'layers' : p.id === 'baidu' ? 'location_on' : 'near_me'}</span>
           <div><strong style="display:block;font-size:15px">${p.name}</strong><small style="color:var(--md-sys-color-on-surface-variant)">${p.desc}</small></div>
         </div>
         <button class="btn ${p.id === current ? 'btn-tonal' : 'btn-outlined'}" data-provider="${p.id}">${p.id === current ? '当前' : '切换'}</button>
@@ -388,7 +393,7 @@ function openProviderSheet() {
     </div>`).join('');
 
   openPage('切换地图源', `
-    <div class="card"><p>DefaultMap 支持三种地图源。高德地图国内直连、中文标注、免费无需密钥；百度与腾讯需在各自开放平台申请 AK/Key 后填入下方（密钥加密保存在您的手机本地）。</p></div>
+    <div class="card"><p>高德地图为默认引擎，国内直连、稳定省电、无需密钥；3D 地图需设备支持 WebGL2（部分设备可能无法正常显示）；百度与腾讯需在各自开放平台申请 AK/Key 后填入下方（密钥加密保存在您的手机本地）。</p></div>
     ${html}
     <button class="btn btn-primary" id="save-provider">保存密钥</button>
   `);
@@ -590,7 +595,7 @@ async function renderSettings() {
       <div class="row"><div class="row-label"><span class="material-symbols-rounded">delete_forever</span>清除所有数据</div>
         <button class="btn btn-danger" id="clear-all">清除</button></div>
     </div>
-    <div class="card"><h3>关于</h3><p>DefaultMap v1.1.2 · Material 3 · 支持高德 / 百度 / 腾讯地图</p>
+    <div class="card"><h3>关于</h3><p>DefaultMap v1.1.3 · Material 3 · 支持高德 / 百度 / 腾讯地图</p>
       <button class="btn btn-outlined" id="open-terms">查看条款与条件</button></div>
   `);
 
@@ -650,7 +655,7 @@ function openReportDialog() {
     const type = $('#report-type').value.trim() || '未分类问题';
     const detail = $('#report-detail').value.trim() || '（无详细描述）';
     const view = state.provider?.getView();
-    const body = `问题类型：${type}\n\n详细描述：\n${detail}\n\n---\n应用：DefaultMap v1.1.2\n地图源：${config.get('provider')}\n坐标：${view ? `${view.lat.toFixed(5)}, ${view.lng.toFixed(5)}` : '未知'}\n时间：${new Date().toLocaleString('zh-CN')}`;
+    const body = `问题类型：${type}\n\n详细描述：\n${detail}\n\n---\n应用：DefaultMap v1.1.3\n地图源：${config.get('provider')}\n坐标：${view ? `${view.lat.toFixed(5)}, ${view.lng.toFixed(5)}` : '未知'}\n时间：${new Date().toLocaleString('zh-CN')}`;
     const mailto = `mailto:${config.get('reportEmail')}?subject=${encodeURIComponent('[DefaultMap] 问题报告 - ' + type)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailto;
     snackbar('正在打开邮件应用…');
