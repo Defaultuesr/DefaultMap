@@ -15,6 +15,7 @@ import { storage } from './services/storage.js';
 import { config } from './services/config.js';
 import { createProvider, PROVIDERS } from './map/index.js';
 import { searchPlaces, searchNearby, reverseGeocode, NEARBY_CATEGORIES } from './services/search.js';
+import { planRoute, amapUri, baiduUri, formatDistance, formatDuration } from './services/navigation.js';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -27,6 +28,9 @@ const state = {
   markMode: false,
   voiceRecognition: null,
   snackbarTimer: null,
+  myLocation: null,       // { lng, lat, accuracy, heading }
+  watchId: null,          // 持续定位监听 id
+  navTarget: null,        // 当前导航目的地 { name, lng, lat }
 };
 
 // ==================== 启动 ====================
@@ -48,6 +52,45 @@ async function startApp() {
   bindEvents();
   renderNearbyChips();
   updateProviderBadge();
+  startLocationTracking();
+}
+
+// ==================== 当前位置跟踪 ====================
+function applyMyLocation(pos, focus = false) {
+  state.myLocation = pos;
+  state.provider?.setMyLocation?.(pos.lng, pos.lat, {
+    accuracy: pos.accuracy,
+    heading: pos.heading,
+  });
+  if (focus) state.provider?.flyTo(pos.lng, pos.lat, Math.max(state.provider.getView().zoom, 16));
+}
+
+function startLocationTracking() {
+  // 定位与语音设置无关；设备不支持时静默跳过
+  if (!navigator.geolocation) return;
+  const opts = { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 };
+  // 先快速定位一次，显示圆点
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      applyMyLocation({
+        lng: pos.coords.longitude, lat: pos.coords.latitude,
+        accuracy: pos.coords.accuracy, heading: pos.coords.heading,
+      });
+    },
+    () => { /* 静默失败，用户可点定位按钮重试 */ },
+    opts,
+  );
+  // 持续跟踪
+  if (navigator.geolocation.watchPosition) {
+    state.watchId = navigator.geolocation.watchPosition(
+      (pos) => applyMyLocation({
+        lng: pos.coords.longitude, lat: pos.coords.latitude,
+        accuracy: pos.coords.accuracy, heading: pos.coords.heading,
+      }),
+      () => {},
+      opts,
+    );
+  }
 }
 
 async function initMap(options = {}) {
@@ -79,6 +122,12 @@ async function initMap(options = {}) {
     });
     await state.provider.init();
     state.provider.setMode(config.get('mapMode'));
+    // 切换引擎后恢复"我的位置"圆点
+    if (state.myLocation) {
+      state.provider.setMyLocation?.(state.myLocation.lng, state.myLocation.lat, {
+        accuracy: state.myLocation.accuracy, heading: state.myLocation.heading,
+      });
+    }
     config.set('provider', providerName);
     updateStatus();
     snackbar(`已切换到 ${PROVIDERS.find((p) => p.id === providerName)?.name || providerName}`);
@@ -194,20 +243,29 @@ function renderSearchResults(results, title) {
     return;
   }
   const html = results.map((r, i) => `
-    <button class="result-item" data-idx="${i}">
-      <span class="material-symbols-rounded">place</span>
-      <div class="result-info">
-        <div class="result-name">${escapeHtml(r.name)}</div>
-        <div class="result-addr">${escapeHtml(r.address || r.category || '')}</div>
-      </div>
-    </button>`).join('');
+    <div class="result-item">
+      <button class="result-main" data-idx="${i}">
+        <span class="material-symbols-rounded">place</span>
+        <div class="result-info">
+          <div class="result-name">${escapeHtml(r.name)}</div>
+          <div class="result-addr">${escapeHtml(r.address || r.category || '')}</div>
+        </div>
+      </button>
+      <button class="result-nav" data-nav="${i}" title="导航到这里">
+        <span class="material-symbols-rounded">directions</span>
+      </button>
+    </div>`).join('');
   showSearchPanel(`${title} · ${results.length} 个结果`, html);
-  $$('.result-item').forEach((btn) => btn.addEventListener('click', () => {
+  $$('.result-main').forEach((btn) => btn.addEventListener('click', () => {
     const r = state.searchResults[Number(btn.dataset.idx)];
     state.provider.flyTo(r.lng, r.lat, 16);
     state.provider.addMarker(r.lng, r.lat, { id: `search_${r.id}`, emoji: '📍', title: r.name, popup: `<b>${escapeHtml(r.name)}</b><br/>${escapeHtml(r.address)}` });
     $('#search-panel').hidden = true;
     snackbar(`已定位到 ${r.name}`);
+  }));
+  $$('.result-nav').forEach((btn) => btn.addEventListener('click', () => {
+    const r = state.searchResults[Number(btn.dataset.nav)];
+    openNavigation(r);
   }));
 }
 
@@ -311,6 +369,11 @@ function bindEvents() {
   $('#compass-btn').addEventListener('click', () => { state.provider.setBearing(0); updateCompass(); snackbar('已重置朝向为正北'); });
   $('#tilt-btn').addEventListener('click', toggleTilt);
   $('#mark-btn').addEventListener('click', () => setMarkMode(!state.markMode));
+  $('#nav-banner-close').addEventListener('click', () => {
+    state.provider?.clearRoute?.();
+    $('#nav-banner').hidden = true;
+    snackbar('已结束导航');
+  });
 
   // 地图源切换
   $('#provider-badge').addEventListener('click', openProviderSheet);
@@ -357,8 +420,7 @@ async function locateMe() {
   snackbar('正在定位…');
   try {
     const pos = await state.provider.locate();
-    state.provider.flyTo(pos.lng, pos.lat, 16);
-    state.provider.addMarker(pos.lng, pos.lat, { id: 'me', emoji: '🧭', title: '我的位置', popup: '我的当前位置' });
+    applyMyLocation(pos, true);
     snackbar('已定位到您的位置');
   } catch (err) {
     snackbar(`定位失败: ${err.message}`);
@@ -375,6 +437,88 @@ function toggleTilt() {
   const next = pitch > 10 ? 0 : 50;
   state.provider.setPitch(next);
   snackbar(next > 0 ? '已切换到 3D 视角' : '已切换到 2D 视角');
+}
+
+// ==================== 导航 ====================
+function openNavigation(target) {
+  state.navTarget = target;
+  $('#search-panel').hidden = true;
+  const hasMy = !!state.myLocation;
+  const modes = [
+    { id: 'driving', icon: 'directions_car', label: '驾车' },
+    { id: 'walking', icon: 'directions_walk', label: '步行' },
+    { id: 'cycling', icon: 'directions_bike', label: '骑行' },
+    { id: 'transit', icon: 'directions_bus', label: '公交' },
+  ];
+  openPage('导航到此处', `
+    <div class="card">
+      <div class="nav-dest"><span class="material-symbols-rounded">place</span>
+        <div><strong>${escapeHtml(target.name)}</strong><small>${escapeHtml(target.address || '')}</small></div>
+      </div>
+      <div class="nav-from"><span class="material-symbols-rounded">my_location</span>
+        <span>${hasMy ? '从我的当前位置出发' : '尚未获取定位，请先点击地图右侧的定位按钮'}</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>选择出行方式</h3>
+      <div class="nav-modes">
+        ${modes.map((m) => `<button class="nav-mode" data-mode="${m.id}"><span class="material-symbols-rounded">${m.icon}</span><span>${m.label}</span></button>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h3>用其他地图导航</h3>
+      <div class="nav-ext">
+        <button class="btn btn-tonal" id="nav-amap"><span class="material-symbols-rounded">navigation</span> 高德地图</button>
+        <button class="btn btn-tonal" id="nav-baidu"><span class="material-symbols-rounded">navigation</span> 百度地图</button>
+      </div>
+      <p style="font-size:12px;color:var(--md-sys-color-on-surface-variant);margin-top:8px">点击将在浏览器/地图 App 中打开真实导航，支持实时路况与语音引导。</p>
+    </div>
+  `);
+
+  $$('.nav-mode').forEach((btn) => btn.addEventListener('click', () => startInAppNavigation(btn.dataset.mode)));
+  $('#nav-amap').addEventListener('click', () => {
+    if (!state.navTarget) return;
+    window.open(amapUri(state.navTarget, 'driving', state.myLocation, state.navTarget.name), '_blank', 'noopener');
+    snackbar('正在打开高德地图导航…');
+  });
+  $('#nav-baidu').addEventListener('click', () => {
+    if (!state.navTarget) return;
+    window.open(baiduUri(state.navTarget, 'driving', state.myLocation, state.navTarget.name), '_blank', 'noopener');
+    snackbar('正在打开百度地图导航…');
+  });
+}
+
+async function startInAppNavigation(mode) {
+  if (!state.myLocation) {
+    snackbar('尚未获取定位，请先点击地图右侧的定位按钮');
+    return;
+  }
+  if (!state.navTarget) return;
+  const label = { driving: '驾车', walking: '步行', cycling: '骑行', transit: '公交' }[mode] || '导航';
+  snackbar(`正在规划${label}路线…`);
+  try {
+    // 公交模式 OSRM 不支持，直接引导使用外部地图
+    if (mode === 'transit') {
+      snackbar('公交路线请使用「高德地图 / 百度地图」获取实时线路');
+      return;
+    }
+    const from = { lng: state.myLocation.lng, lat: state.myLocation.lat };
+    const result = await planRoute(from, { lng: state.navTarget.lng, lat: state.navTarget.lat }, mode);
+    state.provider?.clearRoute?.();
+    state.provider?.drawRoute?.(result.points);
+    navigate('map');
+    $('#search-panel').hidden = true; // 关闭搜索面板，避免遮挡路线信息条
+    // 显示悬浮路线信息条
+    const banner = $('#nav-banner');
+    if (banner) {
+      banner.hidden = false;
+      $('#nav-banner-title').textContent = `${label} → ${state.navTarget.name}`;
+      $('#nav-banner-detail').textContent = `${formatDistance(result.distance)} · ${formatDuration(result.duration)} · ${result.source}`;
+    }
+    snackbar(`${label}路线已绘制：${formatDistance(result.distance)} · ${formatDuration(result.duration)}`);
+  } catch (err) {
+    snackbar(`路线规划失败：${err.message}。可尝试用高德/百度地图导航。`);
+  }
 }
 
 // ==================== 地图源切换 ====================
@@ -595,7 +739,7 @@ async function renderSettings() {
       <div class="row"><div class="row-label"><span class="material-symbols-rounded">delete_forever</span>清除所有数据</div>
         <button class="btn btn-danger" id="clear-all">清除</button></div>
     </div>
-    <div class="card"><h3>关于</h3><p>DefaultMap v1.1.3 · Material 3 · 支持高德 / 百度 / 腾讯地图</p>
+    <div class="card"><h3>关于</h3><p>DefaultMap v1.1.4 · Material 3 · 支持高德 / 百度 / 腾讯地图</p>
       <button class="btn btn-outlined" id="open-terms">查看条款与条件</button></div>
   `);
 
@@ -655,7 +799,7 @@ function openReportDialog() {
     const type = $('#report-type').value.trim() || '未分类问题';
     const detail = $('#report-detail').value.trim() || '（无详细描述）';
     const view = state.provider?.getView();
-    const body = `问题类型：${type}\n\n详细描述：\n${detail}\n\n---\n应用：DefaultMap v1.1.3\n地图源：${config.get('provider')}\n坐标：${view ? `${view.lat.toFixed(5)}, ${view.lng.toFixed(5)}` : '未知'}\n时间：${new Date().toLocaleString('zh-CN')}`;
+    const body = `问题类型：${type}\n\n详细描述：\n${detail}\n\n---\n应用：DefaultMap v1.1.4\n地图源：${config.get('provider')}\n坐标：${view ? `${view.lat.toFixed(5)}, ${view.lng.toFixed(5)}` : '未知'}\n时间：${new Date().toLocaleString('zh-CN')}`;
     const mailto = `mailto:${config.get('reportEmail')}?subject=${encodeURIComponent('[DefaultMap] 问题报告 - ' + type)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailto;
     snackbar('正在打开邮件应用…');

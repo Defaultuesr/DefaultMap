@@ -35,5 +35,8 @@ export class BaseProvider {
   addMarker(lng, lat, opts = {}) { throw new Error('未实现 addMarker'); }
   clearMarkers() { throw new Error('未实现 clearMarkers'); }
   locate() { throw new Error('未实现 locate'); }
+  setMyLocation() { /* 可选：显示我的位置圆点 */ }
+  drawRoute() { /* 可选：绘制导航路线 */ }
+  clearRoute() { /* 可选：清除路线 */ }
   resize() {}
 }

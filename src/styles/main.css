@@ -85,7 +85,7 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- Map ---------- */
 .map-area { position: absolute; inset: 0; }
-.map-canvas { position: absolute; inset: 0; top: var(--topbar-h); }
+.map-canvas { position: absolute; inset: 0; top: var(--topbar-h); z-index: 0; isolation: isolate; }
 .dm-marker { width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer; }
 .dm-marker-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--marker-color, #6750a4); border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
 
@@ -242,3 +242,55 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .dm-marker-icon { background: transparent; border: none; }
 .leaflet-tooltip { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: none; box-shadow: var(--elev-1); }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+
+/* ==================== 我的位置圆点 ==================== */
+.dm-location-icon { background: transparent; border: none; }
+.dm-location-dot { position: relative; width: 40px; height: 40px; display: grid; place-items: center; }
+.dm-location-dot .loc-core {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #1a73e8; border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.45); z-index: 3;
+}
+.dm-location-dot .loc-pulse {
+  position: absolute; width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(26,115,232,.28); z-index: 1;
+  animation: locPulse 2s ease-out infinite;
+}
+.dm-location-dot .loc-heading {
+  display: none;
+  position: absolute; width: 0; height: 0; z-index: 2;
+  border-left: 9px solid transparent; border-right: 9px solid transparent;
+  border-bottom: 22px solid #1a73e8;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.4));
+}
+.dm-location-dot.has-heading .loc-heading { display: block; }
+@keyframes locPulse { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.3); opacity: 0; } }
+
+/* ==================== 导航功能 ==================== */
+.result-item { display: flex; align-items: center; gap: 4px; }
+.result-main { flex: 1; display: flex; align-items: center; gap: 12px; background: transparent; border: none; text-align: left; padding: 12px; color: inherit; cursor: pointer; min-width: 0; }
+.result-nav { flex: 0 0 auto; width: 44px; height: 44px; margin-right: 6px; border: none; border-radius: 50%; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); display: grid; place-items: center; cursor: pointer; }
+.result-nav:hover { filter: brightness(.95); }
+.nav-dest { display: flex; align-items: center; gap: 12px; }
+.nav-dest strong { display: block; font-size: 16px; }
+.nav-dest small { color: var(--md-sys-color-on-surface-variant); }
+.nav-from { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-primary); font-size: 14px; }
+.nav-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.nav-mode { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 4px; border: none; border-radius: var(--md-sys-shape-medium); background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); cursor: pointer; font-size: 13px; transition: background .2s; }
+.nav-mode:hover { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.nav-ext { display: flex; gap: 10px; flex-wrap: wrap; }
+.route-stat { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; }
+.route-stat .material-symbols-rounded { color: var(--md-sys-color-primary); }
+.nav-banner {
+  position: absolute; z-index: 25; left: calc(var(--sidebar-w) + 12px); top: calc(var(--topbar-h) + var(--safe-top) + 116px);
+  display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100% - var(--sidebar-w) - 24px));
+  padding: 10px 8px 10px 14px; border-radius: var(--md-sys-shape-medium);
+  background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+  box-shadow: var(--elev-2);
+}
+.nav-banner .material-symbols-rounded { flex: 0 0 auto; }
+.nav-banner-info { flex: 1; min-width: 0; }
+.nav-banner-info strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-banner-info small { font-size: 12px; opacity: .85; }
+@media (max-width: 900px) { .nav-banner { left: 12px; top: calc(var(--topbar-h) + var(--safe-top) + 116px); max-width: calc(100% - 24px); } }
